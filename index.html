@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกหัดคณิตศาสตร์ออนไลน์</title>
+    
+    <!-- ติดตั้ง Tailwind CSS และ React ผ่านอินเทอร์เน็ต -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+        .hide-number-spinners::-webkit-inner-spin-button, 
+        .hide-number-spinners::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        .hide-number-spinners { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // ไอคอนต่างๆ
+        const IconMegaphone = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>);
+        const IconAward = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>);
+        const IconCheck = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>);
+        const IconRotate = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>);
+
+        function App() {
+            const [userAnswers, setUserAnswers] = useState({});
+            const [isSubmitted, setIsSubmitted] = useState(false);
+            const [score, setScore] = useState(0);
+
+            const problems = [
+                { id: 1, top: 81, bottom: 5, answer: 405 }, { id: 2, top: 29, bottom: 6, answer: 174 },
+                { id: 3, top: 63, bottom: 4, answer: 252 }, { id: 4, top: 48, bottom: 5, answer: 240 },
+                { id: 5, top: 17, bottom: 8, answer: 136 }, { id: 6, top: 39, bottom: 5, answer: 195 },
+                { id: 7, top: 46, bottom: 4, answer: 184 }, { id: 8, top: 45, bottom: 7, answer: 315 },
+                { id: 9, top: 24, bottom: 6, answer: 144 }, { id: 10, top: 72, bottom: 7, answer: 504 },
+                { id: 11, top: 94, bottom: 5, answer: 470 }, { id: 12, top: 36, bottom: 3, answer: 108 },
+                { id: 13, top: 57, bottom: 2, answer: 114 }, { id: 14, top: 69, bottom: 8, answer: 552 },
+                { id: 15, top: 37, bottom: 4, answer: 148 }, { id: 16, top: 21, bottom: 5, answer: 105 },
+                { id: 17, top: 84, bottom: 6, answer: 504 }, { id: 18, top: 75, bottom: 4, answer: 300 },
+                { id: 19, top: 97, bottom: 9, answer: 873 }, { id: 20, top: 58, bottom: 6, answer: 348 },
+            ];
+
+            const handleInputChange = (id, field, value) => {
+                if (isSubmitted) return;
+                const sanitizedValue = value.replace(/[^0-9]/g, '').slice(-1);
+                setUserAnswers((prev) => ({
+                    ...prev,
+                    [id]: { ...(prev[id] || {}), [field]: sanitizedValue },
+                }));
+            };
+
+            const checkAnswers = () => {
+                let currentScore = 0;
+                problems.forEach((prob) => {
+                    const userAns = userAnswers[prob.id] || {};
+                    const combinedStr = `${userAns.h || ''}${userAns.t || ''}${userAns.o || ''}`;
+                    if (combinedStr.length > 0 && parseInt(combinedStr) === prob.answer) currentScore += 1;
+                });
+                setScore(currentScore);
+                setIsSubmitted(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const resetQuiz = () => {
+                if(window.confirm('ต้องการเริ่มทำใหม่ทั้งหมดใช่หรือไม่?')) {
+                    setUserAnswers({});
+                    setIsSubmitted(false);
+                    setScore(0);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 font-sans text-gray-900">
+                    <div className="max-w-5xl mx-auto">
+                        <div className="bg-white rounded-3xl border-4 border-gray-800 shadow-xl overflow-hidden relative">
+                            
+                            {/* Header */}
+                            <div className="p-6 md:p-8 border-b-4 border-gray-800 bg-amber-50 relative">
+                                <div className="flex justify-between items-start mb-6">
+                                    <div className="bg-white px-4 py-2 rounded-full border-2 border-gray-800 font-bold flex items-center shadow-sm">สื่อการสอน Worksheets</div>
+                                    <div className="bg-white px-6 py-3 rounded-full border-2 border-gray-800 font-bold flex items-center gap-2 shadow-[4px_4px_0px_0px_rgba(31,41,55,1)]">
+                                        <IconAward className="w-5 h-5 text-yellow-500" /> ข้อละ 1 คะแนน
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col md:flex-row gap-4 justify-between items-end mt-8">
+                                    <div className="flex items-end gap-2 w-full md:w-1/2">
+                                        <span className="font-bold whitespace-nowrap text-lg">ชื่อ :</span>
+                                        <input type="text" className="w-full border-b-2 border-dashed border-gray-600 bg-transparent outline-none px-2 pb-1 focus:border-blue-500" placeholder="......................................................" />
+                                    </div>
+                                    <div className="flex items-end gap-2 w-full md:w-1/4">
+                                        <span className="font-bold whitespace-nowrap text-lg">ชั้น :</span>
+                                        <input type="text" className="w-full border-b-2 border-dashed border-gray-600 bg-transparent outline-none px-2 pb-1 focus:border-blue-500" placeholder="..............." />
+                                    </div>
+                                    <div className="flex items-end gap-2 w-full md:w-1/4">
+                                        <span className="font-bold whitespace-nowrap text-lg">เลขที่ :</span>
+                                        <input type="text" className="w-full border-b-2 border-dashed border-gray-600 bg-transparent outline-none px-2 pb-1 focus:border-blue-500" placeholder="..............." />
+                                    </div>
+                                </div>
+
+                                <div className="mt-8 flex items-center gap-3 bg-white p-4 rounded-xl border-2 border-gray-800">
+                                    <div className="bg-blue-100 p-2 rounded-full"><IconMegaphone className="w-6 h-6 text-blue-600" /></div>
+                                    <p className="font-bold text-lg">คำชี้แจง : <span className="font-normal text-gray-700">ให้นักเรียนหาผลคูณแล้วเติมตัวเลขลงในช่องว่าง (มีช่องทดเลขด้านบน)</span></p>
+                                </div>
+                            </div>
+
+                            {/* Score Display */}
+                            {isSubmitted && (
+                                <div className="bg-green-100 border-b-4 border-green-500 p-6 flex flex-col items-center justify-center">
+                                    <IconCheck className="w-16 h-16 text-green-500 mb-2" />
+                                    <h2 className="text-3xl font-bold text-green-800">ตรวจคำตอบเรียบร้อย!</h2>
+                                    <div className="text-2xl mt-2 font-medium">ได้คะแนน <span className="text-4xl font-black text-green-600 mx-2">{score}</span> / {problems.length}</div>
+                                </div>
+                            )}
+
+                            {/* Problems Grid */}
+                            <div className="p-6 md:p-8 bg-white">
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 gap-y-10">
+                                    {problems.map((prob) => {
+                                        const userAns = userAnswers[prob.id] || {};
+                                        const combinedStr = `${userAns.h || ''}${userAns.t || ''}${userAns.o || ''}`;
+                                        const isCorrect = combinedStr.length > 0 && parseInt(combinedStr) === prob.answer;
+                                        
+                                        const expectedCarry = Math.floor(((prob.top % 10) * prob.bottom) / 10);
+                                        const userCarry = parseInt(userAns.c);
+
+                                        let boxStyle = "bg-white border-gray-800 focus:ring-4 focus:ring-blue-100 focus:border-blue-500";
+                                        let carryStyle = "border-red-400 bg-red-50 text-red-600 focus:bg-white focus:border-red-500 focus:border-solid border-dashed";
+                                        
+                                        if (isSubmitted) {
+                                            boxStyle = isCorrect ? "bg-green-100 border-green-500 text-green-700" : "bg-red-100 border-red-500 text-red-700";
+                                            const isCarryCorrect = (expectedCarry === 0 && (isNaN(userCarry) || userCarry === 0)) || (userCarry === expectedCarry);
+                                            carryStyle = isCarryCorrect ? "bg-green-100 border-green-500 text-green-700 border-solid" : "bg-red-100 border-red-500 text-red-700 border-solid";
+                                        }
+
+                                        return (
+                                            <div key={prob.id} className="relative group flex justify-center">
+                                                <div className="relative w-max">
+                                                    <div className="absolute -top-4 -left-4 w-9 h-9 bg-white border-2 border-gray-800 rounded-full flex items-center justify-center font-bold text-lg z-10 shadow-sm">{prob.id}.</div>
+                                                    
+                                                    <div className={`pt-6 pb-4 px-3 sm:px-4 rounded-2xl border-2 transition-all duration-300 ${isSubmitted && isCorrect ? 'border-green-400 bg-green-50/50' : isSubmitted && !isCorrect ? 'border-red-400 bg-red-50/50' : 'border-gray-800 bg-white hover:border-blue-500 hover:shadow-md'}`}>
+                                                        <div className="grid grid-cols-3 gap-x-2 gap-y-2 relative">
+                                                            {/* Carry row */}
+                                                            <div></div>
+                                                            <div className="flex justify-center">
+                                                                <input type="tel" className={`w-8 h-8 rounded-full border-2 text-center font-bold text-sm outline-none transition-all ${carryStyle}`} value={userAns.c || ''} onChange={(e) => handleInputChange(prob.id, 'c', e.target.value)} disabled={isSubmitted} />
+                                                            </div>
+                                                            <div></div>
+
+                                                            {/* Top number */}
+                                                            <div></div>
+                                                            <div className="text-center text-3xl font-semibold text-gray-800">{Math.floor(prob.top / 10)}</div>
+                                                            <div className="text-center text-3xl font-semibold text-gray-800">{prob.top % 10}</div>
+
+                                                            {/* Bottom number */}
+                                                            <div></div>
+                                                            <div className="text-center text-2xl font-bold text-gray-500 flex items-center justify-center">×</div>
+                                                            <div className="text-center text-3xl font-semibold text-gray-800">{prob.bottom}</div>
+
+                                                            <div className="col-span-3 border-t-[3px] border-gray-800 my-1"></div>
+
+                                                            {/* Answer input */}
+                                                            {['h', 't', 'o'].map((field) => (
+                                                                <div key={field} className="flex justify-center z-10">
+                                                                    <input type="tel" className={`w-9 h-11 sm:w-10 sm:h-12 border-2 rounded-lg text-center text-xl sm:text-2xl font-bold outline-none transition-all ${boxStyle} hide-number-spinners`} value={userAns[field] || ''} onChange={(e) => handleInputChange(prob.id, field, e.target.value)} disabled={isSubmitted} />
+                                                                </div>
+                                                            ))}
+                                                            
+                                                            {/* Wrong Answer feedback */}
+                                                            {isSubmitted && !isCorrect && (
+                                                                <div className="absolute -bottom-7 left-0 w-full text-center text-sm font-bold text-red-600">เฉลย: {prob.answer}</div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Buttons */}
+                            <div className="p-6 md:p-8 border-t-4 border-gray-800 bg-gray-50 flex justify-center gap-4">
+                                {!isSubmitted ? (
+                                    <button onClick={checkAnswers} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-full text-xl shadow-[0px_6px_0px_0px_rgba(29,78,216,1)] hover:shadow-[0px_2px_0px_0px_rgba(29,78,216,1)] hover:translate-y-1 transition-all active:shadow-none active:translate-y-2 flex items-center gap-2">
+                                        <IconCheck className="w-6 h-6" /> ส่งคำตอบ
+                                    </button>
+                                ) : (
+                                    <button onClick={resetQuiz} className="bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 px-12 rounded-full text-xl shadow-[0px_6px_0px_0px_rgba(31,41,55,1)] hover:shadow-[0px_2px_0px_0px_rgba(31,41,55,1)] hover:translate-y-1 transition-all active:shadow-none active:translate-y-2 flex items-center gap-2">
+                                        <IconRotate className="w-6 h-6" /> ทำใหม่อีกครั้ง
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
